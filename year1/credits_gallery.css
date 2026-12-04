@@ -1,15 +1,15 @@
-#roll{position:fixed;inset:0;z-index:90;overflow:hidden;display:none;color:#151515;background:radial-gradient(ellipse at 50% 0%,#fbfaf7 0%,#f6f5f2 58%,#ecebe6 100%);font-family:var(--body),system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;}
+#roll{position:fixed;inset:0;z-index:90;overflow:hidden;display:none;color:#151515;background:radial-gradient(ellipse at 50% 0%,#fbfaf7 0%,#f6f5f2 58%,#ecebe6 100%);font-family:var(--body),system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
 #roll.show{display:block}
 #roll.has-banner .ml-top{top:calc(16px + env(safe-area-inset-top) + 36px)}
 body:has(#roll.show) #petals,body:has(#roll.show) #bokeh,body:has(#roll.show) #cozy{display:none}
 #roll *{box-sizing:border-box}
-#roll button{font:inherit;color:inherit}
-#roll .ml-top{position:absolute;z-index:5;left:24px;right:24px;top:calc(16px + env(safe-area-inset-top));display:flex;align-items:flex-start;justify-content:space-between;gap:18px;pointer-events:none}
+#roll button{font:inherit;color:inherit;touch-action:manipulation;-webkit-touch-callout:none}
+#roll .ml-top{position:absolute;z-index:5;left:24px;right:24px;top:calc(16px + env(safe-area-inset-top));display:flex;align-items:flex-start;justify-content:space-between;gap:18px;pointer-events:none;touch-action:manipulation}
 #roll .ml-brand{pointer-events:auto;max-width:32vw}
 #roll .ml-brand-title{font-family:var(--title),system-ui,sans-serif;font-size:clamp(19px,2.2vw,29px);line-height:1.15;letter-spacing:.02em}
 #roll .ml-brand-sub{margin-top:6px;color:#75736e;font-size:11px;letter-spacing:.11em}
 #roll .ml-tools{pointer-events:auto;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;max-width:70vw}
-#roll .ml-pill{border:1px solid rgba(0,0,0,.08);border-radius:999px;background:rgba(255,255,255,.94);padding:9px 14px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,transform .2s;box-shadow:0 2px 10px rgba(30,26,20,.06);font-size:12px}
+#roll .ml-pill{border:1px solid rgba(0,0,0,.08);border-radius:999px;background:rgba(255,255,255,.94);padding:9px 14px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,transform .2s;box-shadow:0 2px 10px rgba(30,26,20,.06);font-size:12px;touch-action:manipulation;-webkit-touch-callout:none}
 #roll .ml-pill:hover{transform:translateY(-1px)}
 #roll .ml-pill.is-active{background:#161616;color:#fff}
 #roll .ml-pill.ml-rose{color:#e0477a;border-color:#e0477a44}
@@ -28,21 +28,21 @@ body:has(#roll.show) #petals,body:has(#roll.show) #bokeh,body:has(#roll.show) #c
 #roll[data-mode="arc"] .ml-center-label{opacity:1}
 #roll .ml-center-label b{font-size:10px;letter-spacing:.24em;color:#75736e;font-weight:500}
 #roll .ml-center-label span{display:block;margin-top:6px;font-family:var(--title),system-ui,sans-serif;font-size:18px}
-#roll .ml-right{position:absolute;z-index:5;right:24px;bottom:28px;display:flex;align-items:center;gap:7px}
+#roll .ml-right{position:absolute;z-index:5;right:24px;bottom:28px;display:flex;align-items:center;gap:7px;touch-action:manipulation}
 #roll .ml-counter{font-size:11px;color:#75736e;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
 #roll .ml-next-group[hidden]{display:none}
 #roll .ml-fan-toggle{position:absolute;z-index:5;left:50%;top:calc(86px + env(safe-area-inset-top));transform:translateX(-50%);display:none}
 #roll[data-mode="arc"] .ml-fan-toggle{display:block}
-#roll .ml-overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;background:#f6f5f2dd;backdrop-filter:blur(16px)}
+#roll .ml-overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;background:#f6f5f2dd;backdrop-filter:blur(16px);touch-action:manipulation}
 #roll .ml-overlay[hidden]{display:none}
-#roll .ml-dialog{position:relative;width:min(920px,94vw);max-height:90dvh;overflow:hidden;border-radius:14px;background:#fffefa;box-shadow:0 24px 90px #24211b30;padding:24px;display:flex;flex-direction:column}
+#roll .ml-dialog{position:relative;width:min(920px,94vw);max-height:90dvh;overflow:hidden;border-radius:14px;background:#fffefa;box-shadow:0 24px 90px #24211b30;padding:24px;display:flex;flex-direction:column;touch-action:manipulation}
 #roll .ml-close{position:absolute;right:13px;top:12px;z-index:2;width:36px;height:36px;border:1px solid #0001;border-radius:50%;background:#fff;cursor:pointer;font-size:20px}
-#roll .ml-focus-img{width:100%;height:min(59dvh,620px);object-fit:contain;background:#f1f0ec;border-radius:8px}
+#roll .ml-focus-img{width:100%;height:min(59dvh,620px);object-fit:contain;background:#f1f0ec;border-radius:8px;touch-action:none}
 #roll .ml-focus-copy{padding:14px 2px 0;display:flex;justify-content:space-between;align-items:center;gap:14px}
 #roll .ml-focus-title{font-family:var(--title),system-ui,sans-serif;font-size:21px}
 #roll .ml-focus-meta{color:#75736e;font-size:12px;margin-top:4px}
 #roll .ml-focus-controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#roll .ml-credit-dialog{width:min(680px,94vw);padding:38px;overflow:auto;scrollbar-width:none}
+#roll .ml-credit-dialog{width:min(680px,94vw);padding:38px;overflow:auto;scrollbar-width:none;touch-action:pan-y}
 #roll .ml-credit-dialog::-webkit-scrollbar{display:none}
 #roll .ml-credit-title{font-family:var(--title),system-ui,sans-serif;font-size:clamp(27px,4vw,42px);margin:0 0 7px}
 #roll .ml-credit-sub{color:#75736e;font-size:12px;letter-spacing:.08em;margin-bottom:25px}
@@ -70,7 +70,7 @@ body:has(#roll.show) #petals,body:has(#roll.show) #bokeh,body:has(#roll.show) #c
   #roll .ml-tools{display:contents}
   #roll .ml-actions{order:2;flex:none;gap:4px}
   #roll .ml-actions .ml-pill{padding:5px 9px;font-size:10.5px}
-  #roll .ml-modes{order:3;flex:1 0 100%;overflow-x:auto;justify-content:space-between;gap:4px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+  #roll .ml-modes{order:3;flex:1 0 100%;overflow-x:auto;justify-content:space-between;gap:4px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   #roll .ml-modes::-webkit-scrollbar{display:none}
   #roll .ml-pill{font-size:10.5px;padding:6px 9px}
   #roll .ml-stage{touch-action:none}
@@ -80,12 +80,12 @@ body:has(#roll.show) #petals,body:has(#roll.show) #bokeh,body:has(#roll.show) #c
   #roll .ml-center-label{top:68%}
   #roll .ml-center-label span{font-size:15px}
   #roll .ml-right{left:8px;right:8px;bottom:calc(16px + env(safe-area-inset-bottom));justify-content:center;gap:5px;flex-wrap:nowrap}
-  #roll .ml-right .ml-pill{padding:6px 9px;font-size:11px}
+  #roll .ml-right .ml-pill{padding:6px 10px;font-size:11px;min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center}
   #roll .ml-counter{min-width:44px;font-size:10.5px}
   #roll .ml-fan-toggle{top:calc(96px + env(safe-area-inset-top))}
   #roll.has-banner .ml-fan-toggle{top:calc(132px + env(safe-area-inset-top))}
   #roll .ml-dialog{padding:14px;width:95vw}
-  #roll .ml-focus-img{height:min(50dvh,420px);touch-action:pan-y}
+  #roll .ml-focus-img{height:min(50dvh,420px);touch-action:none}
   #roll .ml-focus-copy{align-items:flex-start;flex-direction:column;gap:10px}
   #roll .ml-focus-title{font-size:18px}
   #roll .ml-focus-controls{justify-content:flex-start;width:100%}
@@ -97,7 +97,7 @@ body:has(#roll.show) #petals,body:has(#roll.show) #bokeh,body:has(#roll.show) #c
   #roll .ml-brand-sub{display:none}
   #roll .ml-brand{max-width:calc(100% - 150px)}
   #roll .ml-modes .ml-pill{padding:5px 8px;font-size:10px}
-  #roll .ml-right .ml-pill{padding:5px 7px;font-size:10.5px}
+  #roll .ml-right .ml-pill{padding:5px 8px;font-size:10.5px;min-width:34px}
   #roll .ml-counter{min-width:38px;font-size:10px}
 }
 @media (max-height:500px){
