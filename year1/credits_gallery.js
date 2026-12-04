@@ -48,13 +48,13 @@
 
   function buildCards(acts) {
     const all = [];
+    const storyMap = window.STORY_THUMBS || null;
     acts.forEach((act, actIndex) => {
       (act.photos || []).forEach((p, inActIdx) => {
         all.push({
           globalIdx: all.length,
-          _fIdx: -1,
           src: p.src,
-          thumb: p.thumb || p.src,
+          thumb: p.thumb || (storyMap && storyMap[p.src]) || p.src,
           cap: p.cap || "",
           actId: act.id,
           actIndex,
@@ -69,12 +69,6 @@
     return all;
   }
 
-  function getFiltered() {
-    if (!state) return [];
-    if (state.actFilter === "all") return state.allPhotos;
-    return state.allPhotos.filter((p) => p.actId === state.actFilter);
-  }
-
   function getStageMetrics() {
     const W = window.innerWidth || 1280;
     const H = window.innerHeight || 800;
@@ -86,24 +80,15 @@
     return { W, H, mobile, short, baseW, baseH, centerOffsetY };
   }
 
-  function syncCardsDOM() {
-    if (!state) return;
-    const filtered = getFiltered();
-    state.filtered = filtered;
-    state.allPhotos.forEach((p) => { p._fIdx = -1; });
-    filtered.forEach((p, idx) => { p._fIdx = idx; });
-    const maxIdx = Math.max(0, filtered.length - 1);
-    state.activeIdx = clamp(state.activeIdx, 0, maxIdx);
-    state.scrollPos = clamp(state.scrollPos, 0, maxIdx);
-    state.targetScrollPos = clamp(state.targetScrollPos, 0, maxIdx);
-  }
-
   function updateLikeUI() {
     if (!state) return;
-    state.cardEls.forEach((card, globalIdx) => {
-      const p = state.allPhotos[globalIdx];
-      card.classList.toggle("liked", state.likes.has(p.src));
-    });
+    for (let s = 0; s < state.slots.length; s++) {
+      const slot = state.slots[s];
+      if (slot.assignedIdx >= 0) {
+        const p = state.allPhotos[slot.assignedIdx];
+        if (p) slot.el.classList.toggle("liked", state.likes.has(p.src));
+      }
+    }
     if (state.likeBtn) {
       state.likeBtn.textContent = `♥ ${state.likes.size}`;
     }
@@ -143,7 +128,7 @@
 
   function updateHud() {
     if (!state) return;
-    const list = state.filtered;
+    const list = state.allPhotos;
     const total = list.length;
     const idx = clamp(state.activeIdx, 0, Math.max(0, total - 1));
     const item = list[idx];
@@ -201,12 +186,10 @@
     const item = state.allPhotos[globalIdx];
     if (!item) return;
     state.focusedIdx = globalIdx;
-    if (item._fIdx >= 0) {
-      state.activeIdx = item._fIdx;
-      state.targetScrollPos = item._fIdx;
-      state.scrollPos = item._fIdx;
-      updateHud();
-    }
+    state.activeIdx = globalIdx;
+    state.targetScrollPos = globalIdx;
+    state.scrollPos = globalIdx;
+    updateHud();
     state.focusImg.src = item.src;
     state.focusImg.alt = item.cap || "";
     state.focusTitle.textContent = item.cap || item.actTitle || "我们的回忆";
@@ -220,14 +203,13 @@
     if (!state || !state.focusEl) return;
     state.focusEl.hidden = true;
     state.focusedIdx = -1;
+    state.focusImg.removeAttribute("src");
   }
 
   function stepFocus(dir) {
-    if (!state || state.focusedIdx < 0 || !state.filtered.length) return;
-    const item = state.allPhotos[state.focusedIdx];
-    const cur = item && item._fIdx >= 0 ? item._fIdx : 0;
-    const next = wrapMod(cur + dir, state.filtered.length);
-    openFocus(state.filtered[next].globalIdx);
+    if (!state || state.focusedIdx < 0 || !state.allPhotos.length) return;
+    const next = wrapMod(state.focusedIdx + dir, state.allPhotos.length);
+    openFocus(next);
   }
 
   function openCreditsModal() {
@@ -245,12 +227,12 @@
   }
 
   function stepMain(dir) {
-    if (!state || !state.filtered.length) return;
+    if (!state || !state.allPhotos.length) return;
     if (state.focusEl && !state.focusEl.hidden) {
       stepFocus(dir);
       return;
     }
-    const n = state.filtered.length;
+    const n = state.allPhotos.length;
     if (state.mode === "nebula") {
       state.targetNebulaZ += dir * 240;
       state.activeIdx = wrapMod(state.activeIdx + dir, n);
@@ -265,7 +247,7 @@
     if (state.sfx) state.sfx("rollover2");
   }
 
-  function computeCardTarget(item, listIdx, total, now) {
+  function computeCardTarget(listIdx, total, now) {
     const { W, H, mobile, short, centerOffsetY } = getStageMetrics();
     const mode = state.mode;
 
@@ -275,8 +257,8 @@
       const spacing = span / Math.max(1, total);
       const rawZ = listIdx * spacing + state.nebulaZ;
       const z = wrapMod(rawZ - zMin, span) + zMin;
-      if (z < -1700) {
-        return { x: 0, y: 0, z: zMin, rx: 0, ry: 0, rz: 0, scale: 0.35, opacity: 0 };
+      if (z < -1700 || z > 340) {
+        return { x: 0, y: 0, z: z < -1700 ? zMin : 340, rx: 0, ry: 0, rz: 0, scale: 0.35, opacity: 0 };
       }
       const angle = listIdx * 1.18 + z * 0.0022;
       const radiusBase = Math.min(W, H) * (short ? 0.36 : mobile ? 0.38 : 0.42);
@@ -286,7 +268,7 @@
       const depthNorm = clamp((z - zMin) / span, 0, 1);
       const x = Math.cos(angle) * r - px * depthNorm;
       const y = Math.sin(angle) * r * (short ? 0.68 : 0.78) - py * depthNorm + centerOffsetY;
-      const nearFade = z > 220 ? clamp(1 - (z - 220) / 210, 0, 1) : 1;
+      const nearFade = z > 200 ? clamp(1 - (z - 200) / 140, 0, 1) : 1;
       const farFade = z < -1350 ? clamp((z + 1700) / 350, 0, 1) : 1;
       return {
         x,
@@ -416,7 +398,7 @@
       const y1 = -oz * Math.sin(tiltX);
       const z1 = oz * Math.cos(tiltX);
       const x = ox * Math.cos(tiltZ) - y1 * Math.sin(tiltZ);
-      const y = ox * Math.sin(tiltZ) + y1 * Math.cos(tiltZ) - (mobile ? 8 : 8) + centerOffsetY;
+      const y = ox * Math.sin(tiltZ) + y1 * Math.cos(tiltZ) - 8 + centerOffsetY;
       const depth = clamp((z1 + R) / (2 * R), 0, 1);
       return {
         x,
@@ -433,12 +415,52 @@
     return { x: 0, y: 0, z: -800, rx: 0, ry: 0, rz: 0, scale: 0.2, opacity: 0 };
   }
 
+  function getDesiredIndices(total, poolSize) {
+    const out = [];
+    if (!total) return out;
+    const mode = state.mode;
+    if (mode === "nebula") {
+      const span = 2600;
+      const zMin = -2150;
+      const spacing = span / total;
+      const cand = [];
+      for (let i = 0; i < total; i++) {
+        const rawZ = i * spacing + state.nebulaZ;
+        const z = wrapMod(rawZ - zMin, span) + zMin;
+        if (z <= 340 && z >= -1700) cand.push({ i, z });
+      }
+      cand.sort((a, b) => b.z - a.z);
+      const lim = Math.min(poolSize, cand.length);
+      for (let k = 0; k < lim; k++) out.push(cand[k].i);
+      return out;
+    }
+    if (mode === "arc") {
+      const c = clamp(Math.round(state.scrollPos), 0, total - 1);
+      const lo = Math.max(0, c - 8);
+      const hi = Math.min(total - 1, c + 11);
+      for (let i = lo; i <= hi && out.length < poolSize; i++) out.push(i);
+      return out;
+    }
+    if (mode === "tilt") {
+      const c = clamp(Math.round(state.scrollPos), 0, total - 1);
+      const lo = Math.max(0, c - 6);
+      const hi = Math.min(total - 1, c + 6);
+      for (let i = lo; i <= hi && out.length < poolSize; i++) out.push(i);
+      return out;
+    }
+    const pageSize = mode === "flat" ? 18 : 20;
+    const count = Math.min(total, pageSize, poolSize);
+    const offset = total > pageSize ? state.ringOffset % total : 0;
+    for (let k = 0; k < count; k++) out.push((offset + k) % total);
+    return out;
+  }
+
   function tick(now) {
     if (!state || !state.running) return;
     const dt = Math.min(0.05, (now - state.lastTime) / 1000 || 0.016);
     state.lastTime = now;
 
-    const list = state.filtered;
+    const list = state.allPhotos;
     const n = list.length;
     const rm = reducedMotion();
 
@@ -473,7 +495,6 @@
       }
     }
 
-    // Spring-damped smoothing of camera/scroll targets
     const camEase = rm ? 1 : 1 - Math.exp(-11 * dt);
     state.nebulaZ += (state.targetNebulaZ - state.nebulaZ) * camEase;
     state.orbitAngle += (state.targetOrbitAngle - state.orbitAngle) * camEase;
@@ -482,52 +503,88 @@
     const lerpSpeed = rm ? 28 : 9.5;
     const alpha = 1 - Math.exp(-lerpSpeed * dt);
 
+    const desired = getDesiredIndices(n, state.slots.length);
+    const desiredSet = new Set(desired);
+    const assignedMap = new Map();
+    const freeSlots = [];
+
+    for (let s = 0; s < state.slots.length; s++) {
+      const slot = state.slots[s];
+      if (slot.assignedIdx >= 0 && desiredSet.has(slot.assignedIdx)) {
+        assignedMap.set(slot.assignedIdx, slot);
+      } else {
+        slot.assignedIdx = -1;
+        freeSlots.push(slot);
+      }
+    }
+
+    for (let k = 0; k < desired.length; k++) {
+      const gIdx = desired[k];
+      if (!assignedMap.has(gIdx) && freeSlots.length) {
+        const slot = freeSlots.pop();
+        slot.assignedIdx = gIdx;
+        const item = list[gIdx];
+        const t0 = computeCardTarget(gIdx, n, now);
+        slot.phys.x = t0.x;
+        slot.phys.y = t0.y;
+        slot.phys.z = t0.z;
+        slot.phys.rx = t0.rx;
+        slot.phys.ry = t0.ry;
+        slot.phys.rz = t0.rz;
+        slot.phys.scale = t0.scale;
+        slot.phys.opacity = 0;
+        slot.phys.lastOpacity = -1;
+        slot.phys.lastZBucket = -99999;
+        slot.el.dataset.globalIdx = String(gIdx);
+        slot.el.classList.toggle("liked", state.likes.has(item.src));
+        slot.img.alt = item.cap || "";
+        slot.img.src = item.thumb;
+        assignedMap.set(gIdx, slot);
+      }
+    }
+
+    for (let s = 0; s < freeSlots.length; s++) {
+      const slot = freeSlots[s];
+      if (!slot.phys.hidden) {
+        slot.el.style.visibility = "hidden";
+        slot.el.style.opacity = "0";
+        slot.el.style.pointerEvents = "none";
+        slot.img.removeAttribute("src");
+        slot.phys.hidden = true;
+        slot.phys.lastOpacity = 0;
+      }
+    }
+
     let bestFrontIdx = state.activeIdx;
     let bestFrontScore = -Infinity;
 
-    for (let globalIdx = 0; globalIdx < state.allPhotos.length; globalIdx++) {
-      const item = state.allPhotos[globalIdx];
-      const card = state.cardEls[globalIdx];
-      const phys = state.cardPhys[globalIdx];
-      const fIdx = item._fIdx;
+    for (let k = 0; k < desired.length; k++) {
+      const gIdx = desired[k];
+      const slot = assignedMap.get(gIdx);
+      if (!slot) continue;
+      const phys = slot.phys;
+      const card = slot.el;
+      const target = computeCardTarget(gIdx, n, now);
 
-      let target;
-      if (fIdx < 0) {
-        target = {
-          x: phys.x,
-          y: phys.y + 80,
-          z: -900,
-          rx: 0,
-          ry: 0,
-          rz: 0,
-          scale: 0.3,
-          opacity: 0,
-        };
-      } else {
-        target = computeCardTarget(item, fIdx, n, now);
-        if (state.mode === "ring" || state.mode === "flat") {
-          const pageSize = state.mode === "flat" ? 18 : 20;
-          const offset = n > pageSize ? state.ringOffset % n : 0;
-          const localIdx = n > pageSize ? wrapMod(fIdx - offset, n) : fIdx;
-          if (localIdx < pageSize) {
-            const score = state.mode === "ring"
-              ? target.z
-              : Math.sin((localIdx / Math.min(n, pageSize)) * Math.PI * 2 + state.orbitAngle);
-            if (score > bestFrontScore) {
-              bestFrontScore = score;
-              bestFrontIdx = fIdx;
-            }
-          }
-        } else if (state.mode === "nebula") {
-          const score = target.z <= 120 ? target.z : -9999;
-          if (score > bestFrontScore) {
-            bestFrontScore = score;
-            bestFrontIdx = fIdx;
-          }
+      if (state.mode === "ring" || state.mode === "flat") {
+        const pageSize = state.mode === "flat" ? 18 : 20;
+        const offset = n > pageSize ? state.ringOffset % n : 0;
+        const localIdx = n > pageSize ? wrapMod(gIdx - offset, n) : gIdx;
+        const score = state.mode === "ring"
+          ? target.z
+          : Math.sin((localIdx / Math.min(n, pageSize)) * Math.PI * 2 + state.orbitAngle);
+        if (score > bestFrontScore) {
+          bestFrontScore = score;
+          bestFrontIdx = gIdx;
+        }
+      } else if (state.mode === "nebula") {
+        const score = target.z <= 120 ? target.z : -9999;
+        if (score > bestFrontScore) {
+          bestFrontScore = score;
+          bestFrontIdx = gIdx;
         }
       }
 
-      // Prevent Nebula Z-wrap from flying backwards through the screen
       if (state.mode === "nebula" && Math.abs(target.z - phys.z) > 900) {
         phys.x = target.x;
         phys.y = target.y;
@@ -601,24 +658,6 @@
     state.rafId = requestAnimationFrame(tick);
   }
 
-  function scheduleStaggeredDecode(images) {
-    let idx = 0;
-    let timer = null;
-    const step = () => {
-      if (!state || !state.running) return;
-      const end = Math.min(images.length, idx + 4);
-      for (; idx < end; idx++) {
-        const im = images[idx];
-        if (im && im.decode) im.decode().catch(() => {});
-      }
-      if (idx < images.length) {
-        timer = setTimeout(step, 45);
-      }
-    };
-    timer = setTimeout(step, 30);
-    return () => clearTimeout(timer);
-  }
-
   function open(opts) {
     close();
     const {
@@ -684,36 +723,38 @@
     });
 
     const stage = el("div", "ml-stage");
-
-    const cardEls = [];
-    const cardPhys = [];
-    const decodeImages = [];
-    allPhotos.forEach((p, idx) => {
-      const card = el("div", "ml-card" + (likes.has(p.src) ? " liked" : ""));
+    const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const poolSize = (window.innerWidth || 1280) <= 768 || isCoarse ? 24 : 40;
+    const slots = [];
+    for (let i = 0; i < poolSize; i++) {
+      const card = el("div", "ml-card");
+      card.style.visibility = "hidden";
+      card.style.opacity = "0";
+      card.style.pointerEvents = "none";
       const im = new Image();
       im.decoding = "async";
-      im.src = p.thumb;
-      im.alt = p.cap || "";
-      decodeImages.push(im);
       const badge = el("span", "ml-like-badge", "♥");
       card.append(im, badge);
-      card.dataset.globalIdx = String(p.globalIdx);
       stage.appendChild(card);
-      cardEls.push(card);
-      cardPhys.push({
-        x: (Math.random() - 0.5) * 400,
-        y: (Math.random() - 0.5) * 300,
-        z: -900 - (idx % 12) * 80,
-        rx: 0,
-        ry: 0,
-        rz: 0,
-        scale: 0.4,
-        opacity: 0,
-        lastOpacity: -1,
-        lastZBucket: -99999,
-        hidden: false,
+      slots.push({
+        el: card,
+        img: im,
+        assignedIdx: -1,
+        phys: {
+          x: 0,
+          y: 0,
+          z: -900,
+          rx: 0,
+          ry: 0,
+          rz: 0,
+          scale: 0.4,
+          opacity: 0,
+          lastOpacity: 0,
+          lastZBucket: -99999,
+          hidden: true,
+        },
       });
-    });
+    }
 
     const centerLabel = el("div", "ml-center-label");
     const centerKicker = el("b", "", "THE QUIET MOMENTS");
@@ -730,7 +771,7 @@
     likeBtn.title = "跳转到已收藏的心动照片";
     likeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const likedList = state.filtered.filter((p) => state.likes.has(p.src));
+      const likedList = state.allPhotos.filter((p) => state.likes.has(p.src));
       if (!likedList.length) {
         if (sfx) sfx("click1");
         return;
@@ -762,9 +803,9 @@
     nextGroupBtn.hidden = true;
     nextGroupBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!state || !state.filtered.length) return;
+      if (!state || !state.allPhotos.length) return;
       const pageSize = state.mode === "flat" ? 18 : 20;
-      state.ringOffset = (state.ringOffset + pageSize) % state.filtered.length;
+      state.ringOffset = (state.ringOffset + pageSize) % state.allPhotos.length;
       state.targetOrbitAngle += 0.55;
       if (sfx) sfx("switch2");
       updateHud();
@@ -874,11 +915,9 @@
       acts,
       meta,
       allPhotos,
-      filtered: allPhotos,
       likes,
       mode: "nebula",
       arcPhase: "arc",
-      actFilter: "all",
       activeIdx: 0,
       ringOffset: 0,
       focusedIdx: -1,
@@ -907,8 +946,7 @@
       spawnUiBurst,
       onFinish,
       stageEl: stage,
-      cardEls,
-      cardPhys,
+      slots,
       modeBtns,
       fanToggleBtn,
       kickerEl,
@@ -927,8 +965,6 @@
       creditsLikeEl,
       cleanups: [],
     };
-
-    state.cleanups.push(scheduleStaggeredDecode(decodeImages));
 
     let sx = 0,
       sy = 0,
@@ -960,7 +996,7 @@
       lt = now;
       if (!state.dragMoved) return;
 
-      const n = state.filtered.length;
+      const n = state.allPhotos.length;
       if (state.mode === "nebula") {
         state.targetNebulaZ += dy * 2.4 + dx * 0.8;
         state.vel = (dy * 2.2) / (dt / 16);
@@ -980,8 +1016,7 @@
         const card = e.target.closest && e.target.closest(".ml-card");
         if (card) {
           const gIdx = Number(card.dataset.globalIdx);
-          const item = state.allPhotos[gIdx];
-          if (state.mode === "arc" && state.arcPhase === "arc" && item && item._fIdx === state.activeIdx) {
+          if (state.mode === "arc" && state.arcPhase === "arc" && gIdx === state.activeIdx) {
             if (sfx) sfx("switch2");
             setArcPhase("fan");
             return;
@@ -989,14 +1024,14 @@
           openFocus(gIdx);
         }
       } else if ((state.mode === "arc" || state.mode === "tilt") && Math.abs(state.vel) < 0.35) {
-        state.targetScrollPos = clamp(Math.round(state.targetScrollPos), 0, Math.max(0, state.filtered.length - 1));
+        state.targetScrollPos = clamp(Math.round(state.targetScrollPos), 0, Math.max(0, state.allPhotos.length - 1));
       }
     };
     const onWheel = (e) => {
       if (!state) return;
       if (!state.focusEl.hidden || !state.creditsEl.hidden) return;
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      const n = state.filtered.length;
+      const n = state.allPhotos.length;
       if (state.mode === "nebula") {
         state.targetNebulaZ += d * 1.35;
       } else if (state.mode === "flat" || state.mode === "ring") {
@@ -1020,7 +1055,6 @@
       stage.removeEventListener("wheel", onWheel);
     });
 
-    syncCardsDOM();
     updateHud();
     state.rafId = requestAnimationFrame(tick);
   }
@@ -1031,6 +1065,10 @@
     cancelAnimationFrame(state.rafId);
     clearTimeout(state.shimmerTimer);
     state.cleanups.forEach((fn) => fn());
+    for (let s = 0; s < state.slots.length; s++) {
+      state.slots[s].img.removeAttribute("src");
+    }
+    if (state.focusImg) state.focusImg.removeAttribute("src");
     state.root.classList.remove("show", "has-banner");
     delete state.root.dataset.mode;
     delete state.root.dataset.arcPhase;
@@ -1084,10 +1122,8 @@
     if (e.key === "h" || e.key === "H" || e.key === "l" || e.key === "L") {
       e.preventDefault();
       const targetIdx =
-        state.focusedIdx >= 0
-          ? state.focusedIdx
-          : (state.filtered[state.activeIdx] || {}).globalIdx;
-      if (targetIdx !== undefined) toggleLike(targetIdx);
+        state.focusedIdx >= 0 ? state.focusedIdx : state.activeIdx;
+      if (targetIdx >= 0 && targetIdx < state.allPhotos.length) toggleLike(targetIdx);
       return true;
     }
     return false;
@@ -1104,9 +1140,9 @@
         ? {
             mode: state.mode,
             arcPhase: state.arcPhase,
-            actFilter: state.actFilter,
             activeIdx: state.activeIdx,
-            total: state.filtered.length,
+            total: state.allPhotos.length,
+            poolSize: state.slots.length,
             focusedIdx: state.focusedIdx,
             likedCount: state.likes.size,
           }
