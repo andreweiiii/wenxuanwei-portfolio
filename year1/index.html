@@ -9,11 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="我们的第一年 ♥">
 <meta property="og:description" content="从高一教室到南宁、北海、柳州、马尼拉，送给你的一周年纪念小游戏。">
-<meta property="og:image" content="https://wenxuanwei.com/year1/photos/couple.jpg">
+<meta property="og:image" content="photos/couple.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff4f86' d='M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z'/%3E%3Cpath fill='%23ffd0e0' d='M1 1h1v1H1z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.loli.net">
 <link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
 <link href="https://fonts.loli.net/css2?family=ZCOOL+KuaiLe&family=VT323&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="credits_gallery.css">
 <style>
 :root{
   --sky1:#7cc7f5; --sky2:#bfe6ff; --grass:#6dbb45;
@@ -321,16 +322,6 @@ body:not([data-scene]) #menuBtn{display:none}
 .chItem .num{font-family:var(--pix);font-size:28px;color:var(--pinkD);width:34px;text-align:center;flex:none}
 .chItem.locked{opacity:.55;cursor:default}
 @media (max-width:640px){ #goal{top:calc(80px + env(safe-area-inset-top))} }
-#roll{position:fixed;inset:0;z-index:90;background:#0d0f1f;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none}
-#roll.show{display:block}
-#rollIn{position:relative;display:flex;flex-direction:column;align-items:center;gap:24px;padding:28vh 20px 38vh;color:#fff;text-align:center}
-.cT{font-family:var(--title);font-size:clamp(30px,7vw,48px);margin-top:30px}
-.cH{font-size:13px;letter-spacing:.3em;color:#c9a0b8;margin-top:24px}
-.cN{font-family:var(--title);font-size:26px}
-.cS{font-size:15px;color:#dcdce8}
-.cP{background:#fff;padding:8px 8px 10px;width:min(78vw,340px);box-shadow:0 10px 30px #0008}
-.cP img{width:100%;display:block}
-.cC{color:#5e2d0e;font-family:var(--title);font-size:16px;margin-top:6px}
 #mg{position:fixed;inset:0;z-index:85;background:#2a160888;display:none;align-items:center;justify-content:center;padding:52px 12px 12px}
 #mg.show{display:flex}
 .mgBox{max-width:460px;width:100%;text-align:center;padding:16px}
@@ -365,9 +356,6 @@ body:not([data-scene]) #menuBtn{display:none}
 .loaderTxt{font-family:var(--title);font-size:20px;margin:6px 0 12px}
 .loaderBar{height:12px;background:#fff8e6;border:3px solid var(--woodD);border-radius:6px;overflow:hidden}
 .loaderBar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#ff9fbd,#e0477a);transition:width .35s ease}
-#rollCtrls{position:fixed;top:44px;right:12px;z-index:92;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-#rollCtrls .btn{font-size:14px;padding:4px 12px}
-#roll:not(.show) #rollCtrls{display:none}
 .dch .choice.done{opacity:.78;filter:saturate(.75)}
 .chPreview{display:block;margin:10px auto 0;font-size:13px;padding:3px 12px;background:linear-gradient(#9ab8d8,#5a7fa6);box-shadow:inset 0 -3px 0 #3f5c7a,inset 0 2px 0 #cfe2f5,3px 3px 0 #0003;text-shadow:1px 1px 0 #2e445c}
 #ticketWrap{max-width:540px;margin:28px auto 0;opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
@@ -473,10 +461,7 @@ body:not([data-scene]) #menuBtn{display:none}
 .chatv .bub.typing i:nth-child(3){animation-delay:.3s}
 @keyframes dotBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 
-#rollStars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#rollStars i{position:absolute;border-radius:50%;background:#fff;animation:starTwinkle ease-in-out infinite alternate}
-@keyframes starTwinkle{from{opacity:.18;transform:scale(.8)}to{opacity:.95;transform:scale(1.25)}}
-#rollIn{z-index:1}
+
 
 .countdown b.tick{animation:cdTick .28s cubic-bezier(.22,1.25,.36,1)}
 @keyframes cdTick{0%{transform:translateY(-5px) scale(1.12);color:#ff4f86}100%{transform:none}}
@@ -530,19 +515,11 @@ body:not([data-scene]) #menuBtn{display:none}
 .rnode rect{fill:#fff8e6;stroke:#5e2d0e;stroke-width:2.5;rx:6}
 .rnode text{font-family:var(--title);font-size:15px;fill:#5e2d0e;text-anchor:middle}
 
-.cAct{width:min(74vw,300px);margin:38px auto 12px;padding:18px 12px;border-top:1px solid #ffffff26;border-bottom:1px solid #ffffff26;opacity:.18;transform:translateY(16px) scale(.95);transition:opacity .65s ease,transform .65s cubic-bezier(.22,1.1,.36,1)}
-.cAct.in{opacity:1;transform:none}
-.cActTag{font-family:var(--pix);font-size:18px;letter-spacing:.22em;color:#f5b4cc}
-.cActTitle{font-family:var(--title);font-size:24px;margin-top:4px;color:#fff}
-.cP{opacity:.18;transform:var(--rot,none) translateY(16px) scale(.95);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1.1,.36,1)}
-.cP.in{opacity:1;transform:var(--rot,none) scale(1)}
-#roll::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 62%,rgba(4,5,14,.55) 100%)}
-
 .ticketSaveBtn{margin-top:10px;font-size:15px;padding:6px 18px;background:linear-gradient(#ff9fbd,#e0477a);box-shadow:inset 0 -4px 0 #b52f5c,inset 0 3px 0 #ffd0e0,3px 3px 0 #0003;text-shadow:1px 1px 0 #8a1f43}
 
 @media (prefers-reduced-motion: reduce){
-  .cloud,#petals i,#bokeh i,#gateChars img,#phone.ringing,#phone.hb-pulse::before,.cwave i,#rollStars i,#ticketWrap.on .ticket::after,#endChars canvas,.endFloatHearts i,.mcalDay.crossed::after,.mcalDay.target .mcalRing,.mcalDay.target .mcalBadge{animation:none!important}
-  #sceneFade,.btn,.albPhoto,.phone,.rnode,.cAct,.cP{transition:none!important}
+  .cloud,#petals i,#bokeh i,#gateChars img,#phone.ringing,#phone.hb-pulse::before,.cwave i,#ticketWrap.on .ticket::after,#endChars canvas,.endFloatHearts i,.mcalDay.crossed::after,.mcalDay.target .mcalRing,.mcalDay.target .mcalBadge{animation:none!important}
+  #sceneFade,.btn,.albPhoto,.phone,.rnode{transition:none!important}
 }
 </style>
 </head>
@@ -675,12 +652,14 @@ body:not([data-scene]) #menuBtn{display:none}
   <div class="albPhoto"><img id="albImg" alt=""></div><div id="albCap" class="albCap"></div>
   <div class="albBtns"><button class="btn" id="albPrev">◀ 上一张</button><button class="btn" id="albNext">下一张 ▶</button></div></div></div>
 <div class="ov" id="chOv"><div class="box wood"><button class="btn close">✕</button><h3>选择章节</h3><div class="chList" id="chList"></div></div></div>
-<div id="roll"><div id="rollStars"></div><div id="rollCtrls"><button class="btn" id="rollPause">⏸ 暂停</button><button class="btn" id="rollFast">⏩ 2× 速度</button><button class="btn" id="rollSkip">💌 去看结局</button></div><div id="rollIn"></div></div>
+<div id="roll"></div>
 <div id="mg"><div class="box wood mgBox"><h3 id="mgT"></h3><p id="mgS"></p><div class="mgTime"><i id="mgBar"></i></div><div id="mgA"></div></div></div>
 <button class="btn" id="nyTap" hidden>🎆 零点！点我</button>
 <div id="tip"></div>
 
 <script src="models.js"></script>
+<script src="credits_extra_photos.js"></script>
+<script src="credits_gallery.js"></script>
 <script>
 /* =====================================================================
    ✏️ 只需要改这里。以「【待替换】」开头的文字会被标成黄黑警示色。
@@ -1447,6 +1426,9 @@ const KEYS = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,
 addEventListener("keydown", e => {
   if (!started) return;
   if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if ($("#roll").classList.contains("show") && typeof handleRollKey === "function") {
+    if (handleRollKey(e)) return;
+  }
   if (e.key === "Escape") { closeOverlays(); return; }
   if ($("#albOv").classList.contains("show")) { if (e.key === "ArrowLeft" && albI > 0) { e.preventDefault(); $("#albPrev").click(); } else if (["ArrowRight", "Enter", " "].includes(e.key)) { e.preventDefault(); $("#albNext").click(); } return; }
   if ($("#finale").classList.contains("show") && !document.querySelector(".ov.show") && ["Enter", " "].includes(e.key)) { e.preventDefault(); $("#letterBox").click(); return; }
@@ -3487,114 +3469,62 @@ function endCh4(){
 }
 
 /* =====================================================================
-   片尾：电影字幕滚动播放所有照片（支持自由上下滑动 / 鼠标滚轮 / 暂停 / 2× 加速，滑到底进入结局长信）
+   片尾：「生命图书馆」多模式 3D 照片空间（星云 / 时光弧 / Flat / Tilt / Ring / Gallery）
    ===================================================================== */
-let rollPaused = false, rollFast = false, rollRaf = null, rollHoldUntil = 0, rollLast = 0, rollEndTimer = null, rollObs = null;
 function stopRollLoop(){
-  cancelAnimationFrame(rollRaf); rollRaf = null;
-  clearTimeout(rollEndTimer); rollEndTimer = null;
-  if (rollObs) { rollObs.disconnect(); rollObs = null; }
+  if (window.CreditsGallery) window.CreditsGallery.close();
 }
 function finishCredits(){
   const roll = $("#roll");
+  const wasOpen = roll.classList.contains("show");
   stopRollLoop();
-  if (!roll.classList.contains("show")) return;
-  roll.classList.remove("show"); rollPaused = false; rollFast = false;
+  if (!wasOpen) return;
   overlayOpen = false;
   openFinale();
 }
-function startRollLoop(){
-  stopRollLoop();
-  rollLast = performance.now();
-  const roll = $("#roll");
-  const tickRoll = now => {
-    if (!roll.classList.contains("show")) return;
-    const dt = Math.min(.05, (now - rollLast) / 1000); rollLast = now;
-    const maxScroll = Math.max(0, roll.scrollHeight - roll.clientHeight);
-    if (!rollPaused && now > rollHoldUntil && maxScroll > 0) {
-      roll.scrollTop += (rollFast ? 220 : 86) * dt;
-      if (roll.scrollTop >= maxScroll - 2) {
-        if (!rollEndTimer) rollEndTimer = setTimeout(() => { if (!rollPaused && roll.scrollTop >= maxScroll - 10) finishCredits(); else rollEndTimer = null; }, 1600);
-      }
-    }
-    rollRaf = requestAnimationFrame(tickRoll);
-  };
-  rollRaf = requestAnimationFrame(tickRoll);
+function handleRollKey(e){
+  return window.CreditsGallery ? window.CreditsGallery.handleKey(e) : false;
 }
 function playCredits(){
   unlockCh(6); setMusicMood("finale");
-  const stars = $("#rollStars");
-  if (stars && !stars.children.length) {
-    for (let i = 0; i < 32; i++) {
-      const s = document.createElement("i"), sz = 2 + (i % 3);
-      s.style.cssText = `left:${(i * 37 % 98) + 1}%;top:${(i * 53 % 96) + 2}%;width:${sz}px;height:${sz}px;animation-duration:${1.8 + (i % 5) * .6}s;animation-delay:${-(i * .4)}s`;
-      stars.appendChild(s);
-    }
-  }
-  const ACTS = [
-    { tag:"WINTER · 2025.12 — 2026.01", title:"南宁初见与北海跨年", photos:[...ALBUM_A, ...ALBUM_B, { src:"photos/ch1/fireworks.jpg", cap:"北海的烟花" }, { src:"photos/ch1/seafood.jpg", cap:"热腾腾的海鲜粉" }] },
-    { tag:"DISTANCE · 2026.01 — 2026.03", title:"一千六百公里的深夜连麦", photos:[{ src:"photos/special/videocall.jpg", cap:"异地深夜舍不得挂的视频" }] },
-    { tag:"SPRING · 2026.04", title:"三个月后的重逢 · 柳州", photos:[...ALBUM_LZ, { src:"photos/ch2/xiangni.jpg", cap:"我在柳州很想你" }, { src:"photos/ch2/statue.jpg", cap:"和铜像一起打电话" }, { src:"photos/ch2/choco.jpg", cap:"柳州巧克力博物馆" }, { src:"photos/ch2/boat.jpg", cap:"湖中间的自拍" }] },
-    { tag:"SUMMER · 2026.08", title:"推开门就能见到你的夏天", photos:[...ALBUM_SUMMER] },
+  overlayOpen = true;
+  const acts = [
+    { id:0, tab:"冬 · 南宁北海", dateLabel:"2025.12 — 2026.01", tag:"WINTER · 2025.12 — 2026.01", title:"南宁初见与北海跨年", photos:[...ALBUM_A, ...ALBUM_B, { src:"photos/ch1/fireworks.jpg", cap:"北海的烟花" }, { src:"photos/ch1/seafood.jpg", cap:"热腾腾的海鲜粉" }] },
+    { id:1, tab:"异地 · 连麦",   dateLabel:"2026.01 — 2026.03", tag:"DISTANCE · 2026.01 — 2026.03", title:"一千六百公里的深夜连麦", photos:[{ src:"photos/special/videocall.jpg", cap:"异地深夜舍不得挂的视频" }] },
+    { id:2, tab:"春 · 柳州",     dateLabel:"2026.04",           tag:"SPRING · 2026.04", title:"三个月后的重逢 · 柳州", photos:[...ALBUM_LZ, { src:"photos/ch2/xiangni.jpg", cap:"我在柳州很想你" }, { src:"photos/ch2/statue.jpg", cap:"和铜像一起打电话" }, { src:"photos/ch2/choco.jpg", cap:"柳州巧克力博物馆" }, { src:"photos/ch2/boat.jpg", cap:"湖中间的自拍" }] },
+    { id:3, tab:"夏 · 暑假",     dateLabel:"2026.08",           tag:"SUMMER · 2026.08", title:"推开门就能见到你的夏天", photos:[...ALBUM_SUMMER] },
   ];
-  const R = $("#rollIn"); R.innerHTML = "";
-  const t = (cls, s) => { const d = mk("div", cls); d.textContent = s; R.appendChild(d); };
-  t("cT", "我们的第一年"); t("cS", "2025.12.10 — 2026.12.10");
-  t("cS", "（支持上下滑动 / 滚轮自由翻看，点暂停可慢慢看）");
-  t("cH", "主演"); t("cN", strip(CONFIG.her)); t("cN", strip(CONFIG.me));
-  t("cH", "拍摄"); t("cS", "两部手机、一台大疆、一台拍立得");
-  t("cH", "取景地"); t("cS", "高一的教室 · 南宁 · 北海 · 柳州 · 马尼拉");
-  let photoIdx = 0;
-  const revealTargets = [];
-  ACTS.forEach((act, aIdx) => {
-    const hd = mk("div", "cAct" + (aIdx === 0 ? " in" : ""));
-    hd.append(mk("div", "cActTag", act.tag), mk("div", "cActTitle", act.title));
-    R.appendChild(hd);
-    if (aIdx > 0) revealTargets.push(hd);
-    act.photos.forEach(p => {
-      const i = photoIdx++;
-      const f = mk("div", "cP" + (i < 2 ? " in" : ""));
-      f.style.setProperty("--rot", `rotate(${(i % 2 ? 1 : -1) * (1 + i % 3)}deg)`);
-      const im = new Image(); im.decoding = "async"; if (i >= 4) im.loading = "lazy"; im.src = p.src; f.appendChild(im);
-      if (p.cap) { const c = mk("div", "cC"); c.textContent = p.cap; f.appendChild(c); }
-      R.appendChild(f);
-      if (i >= 2) revealTargets.push(f);
+  if (Array.isArray(window.EXTRA_CREDITS_PHOTOS) && window.EXTRA_CREDITS_PHOTOS.length) {
+    acts.push({
+      id: 4,
+      tab: "更多珍藏",
+      dateLabel: "2025.12 — 2026.12",
+      tag: "MORE MOMENTS · ALL YEAR",
+      title: "这一年藏起来的瞬间",
+      photos: window.EXTRA_CREDITS_PHOTOS
     });
-  });
-  if (rollObs) { rollObs.disconnect(); rollObs = null; }
-  if ("IntersectionObserver" in window) {
-    rollObs = new IntersectionObserver(ents => {
-      ents.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); rollObs && rollObs.unobserve(en.target); } });
-    }, { root: $("#roll"), threshold: .08 });
-    revealTargets.forEach(el => rollObs.observe(el));
-  } else {
-    revealTargets.forEach(el => el.classList.add("in"));
   }
-  t("cH", "特别感谢"); t("cS", "每一通没舍得挂的电话"); t("cS", "每一局一起打的无畏契约");
-  t("cT", "第一年 · 完"); t("cS", "第二年，待续 ♥");
-  const endBtn = mk("button", "btn", "💌 打开写给你的信");
-  endBtn.style.cssText = "margin-top:18px;font-size:20px;padding:8px 26px;background:linear-gradient(#ff9fbd,#e0477a);box-shadow:inset 0 -4px 0 #b52f5c,inset 0 3px 0 #ffd0e0,4px 4px 0 #0004;text-shadow:1px 1px 0 #8a1f43";
-  endBtn.addEventListener("click", e => { e.stopPropagation(); finishCredits(); });
-  R.appendChild(endBtn);
-  const roll = $("#roll"); rollPaused = false; rollFast = false; rollHoldUntil = 0;
-  roll.classList.add("show"); roll.scrollTop = 0; overlayOpen = true;
-  $("#rollPause").textContent = "⏸ 暂停"; $("#rollFast").textContent = "⏩ 2× 速度";
-  startRollLoop();
-}
-function toggleRollPause(){
-  rollPaused = !rollPaused;
-  $("#rollPause").textContent = rollPaused ? "▶ 继续" : "⏸ 暂停";
-}
-$("#rollPause").addEventListener("click", e => { e.stopPropagation(); toggleRollPause(); });
-$("#rollFast").addEventListener("click", e => { e.stopPropagation(); rollFast = !rollFast; $("#rollFast").textContent = rollFast ? "▶ 1× 速度" : "⏩ 2× 速度"; });
-$("#rollSkip").addEventListener("click", e => { e.stopPropagation(); finishCredits(); });
-{
-  const roll = $("#roll");
-  const hold = () => { rollHoldUntil = performance.now() + 1600; clearTimeout(rollEndTimer); rollEndTimer = null; };
-  roll.addEventListener("wheel", hold, { passive:true });
-  roll.addEventListener("touchstart", () => { rollHoldUntil = performance.now() + 60000; clearTimeout(rollEndTimer); rollEndTimer = null; }, { passive:true });
-  roll.addEventListener("touchend", hold, { passive:true });
-  roll.addEventListener("pointerdown", e => { if (!e.target.closest("#rollCtrls")) hold(); }, { passive:true });
+  window.CreditsGallery.open({
+    root: $("#roll"),
+    acts,
+    meta: {
+      title: "我们的第一年",
+      dates: "2025.12.10 — 2026.12.10",
+      her: strip(CONFIG.her),
+      me: strip(CONFIG.me),
+      camera: "两部手机、一台大疆、一台拍立得",
+      locations: "高一的教室 · 南宁 · 北海 · 柳州 · 马尼拉",
+      thanks1: "每一通没舍得挂的电话",
+      thanks2: "每一局一起打的无畏契约",
+      endTitle: "第一年 · 完",
+      endSub: "第二年，待续 ♥"
+    },
+    hasBanner: !$("#todoBanner").hidden,
+    sfx,
+    sfxChime,
+    spawnUiBurst,
+    onFinish: finishCredits
+  });
 }
 
 const MODEL_GEO = {};
